@@ -216,6 +216,21 @@ export async function PATCH(
     }
   }
 
+  // "Đã thanh toán" CHỈ khi lệnh chi gắn đơn đã CHI đủ (sổ quỹ). Trước đây KT bỏ trống NCC trên đơn
+  // đã nhận → client gửi 'paid' ngay, đơn hiện "Đã thanh toán" trong khi lệnh chi còn chờ duyệt
+  // (PO-DA-2026-006-039, 16/12). Chưa chi đủ → giữ 'received' = "Chờ thanh toán"; lệnh chi
+  // ghi đã chi (mark-paid / _phieu.py) tự flip received → paid.
+  if (data.status === "paid") {
+    const finalTotal = Number("total" in data ? (data.total as number) : order.total);
+    if (finalTotal > 0) {
+      const agg = await prisma.expense.aggregate({
+        where: { sourceType: "mua_hang_order", sourceId: order.id, status: "paid" },
+        _sum: { paidAmount: true },
+      });
+      if (Number(agg._sum.paidAmount ?? 0) < finalTotal) data.status = "received";
+    }
+  }
+
   // KT + đơn đã nhận: chỉ giữ lại thay đổi NCC + status (received/paid), bỏ mọi field khác.
   if (ktNccOnly) {
     const allowed: Record<string, unknown> = {};

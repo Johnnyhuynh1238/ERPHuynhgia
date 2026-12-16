@@ -2118,10 +2118,10 @@ function EditSheet({
   const [deliveryDate, setDeliveryDate] = useState(order.deliveryDate ? order.deliveryDate.slice(0, 10) : "");
   const [status, setStatus] = useState<Order["status"]>(order.status);
   const [note, setNote] = useState(order.note || "");
-  // Đổi NCC trên đơn đã nhận: có NCC → ghi công nợ (received); bỏ NCC → thanh toán ngay (paid).
+  // Đổi NCC trên đơn đã nhận: có NCC → ghi công nợ; bỏ NCC → trả ngay ("Chờ thanh toán").
+  // Cả hai vẫn 'received' — chỉ lệnh chi gắn đơn đã chi mới chuyển "Đã thanh toán".
   const onNccChange = (v: string) => {
     setSupplierName(v);
-    if (isReceivedOrder) setStatus(v.trim() ? "received" : "paid");
   };
   const [nccOpen, setNccOpen] = useState(false);
   const nccComboRef = useRef<HTMLDivElement>(null);
@@ -2402,7 +2402,7 @@ function EditSheet({
               >
                 {supplierName.trim()
                   ? "⚠ Có NCC → đơn ghi vào CÔNG NỢ nhà cung cấp."
-                  : "⚠ Bỏ trống NCC → đơn thành THANH TOÁN NGAY (trừ thẳng, không ghi công nợ). Sau khi lưu sẽ KHOÁ, không sửa lại được."}
+                  : "⚠ Bỏ trống NCC → đơn TRẢ NGAY (không ghi công nợ): Chờ thanh toán, lệnh chi đã chi mới thành Đã thanh toán."}
               </div>
             )}
           </div>
